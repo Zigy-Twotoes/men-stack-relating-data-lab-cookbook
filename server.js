@@ -9,6 +9,11 @@ const port = process.env.PORT ? process.env.PORT : "3000";
 const authController = require('./controllers/auth.js')
 const session = require('express-session');
 const MongoStore = require("connect-mongo");
+const foodsController = require('./controllers/foods.js')
+const userController = require('./controllers/users.js')
+const isSignedIn = require('./middleware/is-signed-in.js');
+const passUserToView = require('./middleware/pass-user-to-view.js');
+
 
 
 
@@ -28,6 +33,13 @@ app.use(
         }),
     })
 );
+app.use((req, res, next) => {
+    if (req.session.message) {
+        res.locals.message = req.session.message;
+        req.session.message = null;
+    }
+    next();
+});
 
 
 
@@ -39,14 +51,12 @@ app.get('/', (req, res) => {
         user: req.session.user,
     });
 });
-app.use('/auth', authController)
-app.get("/vip-lounge", (req, res) => {
-  if (req.session.user) {
-    res.send(`Welcome to the party ${req.session.user.username}.`);
-  } else {
-    res.send("Sorry, no guests allowed.");
-  };
-});
+app.use(passUserToView);
+app.use('/users', userController);
+app.use('/auth', authController);
+app.use(isSignedIn);
+app.use('/users/:userId/foods', foodsController);
+
 
 
 

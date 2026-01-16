@@ -20,7 +20,10 @@ router.post("/sign-up", async (req, res) => {
   const hashedPassword = bcrypt.hashSync(req.body.password, 10);
   req.body.password = hashedPassword;
   const newUser = await User.create (req.body)
-  res.send(newUser)
+  req.session.message = `${req.body.username} has been assigned as a user.`
+  req.session.save(() =>{
+    res.redirect('/');    
+  }); 
 });
 
 router.post('/sign-in', async (req, res) => {

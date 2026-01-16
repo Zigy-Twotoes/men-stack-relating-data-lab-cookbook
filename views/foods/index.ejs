@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Pantry</title>
+  </head>
+  <body>
+    <%- include('../../partials/_navbar.ejs') %>
+    <h1>Welcome to my Pantry</h1>
+    <% if (currentUser.pantry.length === 0) { %>
+      <p>This pantry is empty</p>     
+    <% } %>
+    <a href="/users/<%= user._id %>/foods/new">Add new item</a>
+    <ul>
+      <% currentUser.pantry.forEach(element => { %>
+        <li>
+            <form action="/users/<%= user._id%>/foods/<%= element._id%>?_method=DELETE" method="POST">
+              <a href="/users/<%= user._id%>/foods/<%= element._id %>/edit"><%= element.name %></a>         
+              <button type="submit">Remove</button>
+            </form>
+          </li>     
+        <% }) %>
+        <p></p>
+    </ul>
+  </body>
+</html>
